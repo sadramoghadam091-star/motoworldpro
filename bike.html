@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشخصات موتور — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+<section class="sec" style="padding-bottom:0">
+  <div class="wrap" id="page"></div>
+</section>
+<section class="sec" id="relatedSec" style="display:none">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>مدل‌های <b>مشابه</b></h2><p>در همین دسته‌بندی</p></div></div>
+    <div class="grid-bikes" id="related"></div>
+  </div>
+</section>
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('');
+  const id = new URLSearchParams(location.search).get('id');
+  const b = id ? MWP.byId(id) : null;
+  const host = document.getElementById('page');
+
+  if (!b) {
+    host.innerHTML = `<div class="empty"><b>این موتور پیدا نشد</b><a class="btn btn-y" style="margin-top:14px" href="specs.html">بازگشت به بانک اطلاعات</a></div>`;
+  } else {
+    document.title = `${MWP.brandName(b.brand)} ${b.model} ${b.year} — MotoWorldPro`;
+    const priceHtml = (() => {
+      const p = b.prices || {};
+      if (!MWP.hasPrice(b)) return `<div class="note warn">قیمت این مدل هنوز با منبع معتبر ثبت نشده است؛ از طریق <a href="admin.html" class="y">پنل مدیریت</a> قیمت کارخانه/بازار را با منبع و تاریخ وارد کنید.</div>`;
+      const rows = [];
+      if (p.factory != null) rows.push(['قیمت کارخانه', MWP.nf(p.factory) + ' تومان']);
+      if (p.market != null) rows.push(['قیمت بازار', MWP.nf(p.market) + ' تومان']);
+      return `<div class="kv" style="margin-bottom:10px">${rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+        <p class="small muted">آخرین به‌روزرسانی: ${MWP.digits(p.updated || '—')} • منبع: ${p.source || '—'}</p>`;
+    })();
+
+    const colors = b.colors || [];
+    const ph = MWP.photo(b);
+    const U = (x, u) => (x == null ? '—' : MWP.digits(x) + ' ' + u);
+    host.innerHTML = `
+      <div class="row" style="gap:8px;margin-bottom:14px;font-size:13px">
+        <a href="index.html" class="muted">صفحه اصلی</a><span class="muted">/</span>
+        <a href="specs.html" class="muted">بانک اطلاعات</a><span class="muted">/</span>
+        <span class="y">${MWP.brandName(b.brand)} ${b.model}</span>
+      </div>
+      <div class="detail-grid">
+        <div>
+          <div class="gallery-main">
+            <span class="cat-tag">${MWP.catName(b.cat)}</span>
+            <div id="artWrap" class="stage">${ph
+              ? `<img class="bgimg" src="${ph}" alt=""><img class="fgimg" src="${ph}" alt="${MWP.brandName(b.brand)} ${b.model}">`
+              : MWP.bikeArt(colors[0] && colors[0].e, b.cat)}</div>
+            <div style="margin-top:16px">
+              <h4 style="font-size:14px;margin:0 0 8px">${ph ? 'پیش‌نمایش رنگ‌بندی' : 'رنگ را انتخاب کنید'}</h4>
+              <div id="colorArt" style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:8px;${ph ? '' : 'display:none'}">${MWP.bikeArt(MWP.pickColor(b), b.cat)}</div>
+              ${ph ? '' : '<p class="small muted" style="margin:6px 0 0">تصویر گرافیکی — عکس واقعی این مدل هنوز در آرشیو نیست.</p>'}
+              <div class="paint-btns" id="paints">
+                ${colors.map((c, i) => `<button class="paint ${i === 0 ? 'on' : ''}" data-i="${i}"><span class="dot" style="background:${c.e}"></span>${c.n}</button>`).join('') || '<span class="small muted">رنگ‌بندی ثبت نشده</span>'}
+              </div>
+              ${colors.length ? `<p class="small muted" style="margin:10px 0 0">کد رنگ: <b id="colorCode">${colors[0].code || '—'}</b></p>` : ''}
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px">
+            <h3 style="font-size:16px">معرفی</h3>
+            <p style="margin:0">${b.desc || '—'}</p>
+            <div class="row" style="margin-top:14px;gap:10px">
+              <span class="year-chip">سال ${MWP.digits(b.year)}</span>
+              <span class="year-chip">${MWP.brandName(b.brand)} • ${MWP.brandEn(b.brand)}</span>
+              <span class="year-chip" id="makerCountry"></span>
+            </div>
+          </div>
+
+          ${(b.pros && b.pros.length) || (b.cons && b.cons.length) ? `<div class="proscons" style="margin-top:18px">
+            <div class="pc good"><h4>✓ مزایا</h4><ul>${(b.pros || []).map(x => `<li>${x}</li>`).join('') || '<li>—</li>'}</ul></div>
+            <div class="pc bad"><h4>✕ معایب</h4><ul>${(b.cons || []).map(x => `<li>${x}</li>`).join('') || '<li>—</li>'}</ul></div>
+          </div>` : ''}
+        </div>
+
+        <aside>
+          <div class="panel">
+            <div class="row between" style="margin-bottom:6px">
+              <div>
+                <h1 style="font-size:26px;margin:0">${MWP.brandName(b.brand)} ${b.model}</h1>
+                <p class="small muted" style="margin:4px 0 0">${MWP.brandEn(b.brand)} • ${MWP.catName(b.cat)}</p>
+              </div>
+              <button class="fav ${MWP.isFav(b.id) ? 'on' : ''}" data-fav="${b.id}" style="position:static">♥</button>
+            </div>
+
+            <div class="kv" style="margin-top:16px">
+              <div><span>حجم موتور</span><b>${MWP.digits(b.cc)} سی‌سی</b></div>
+              <div><span>قدرت</span><b>${U(b.hp, 'اسب بخار')}</b></div>
+              <div><span>گشتاور</span><b>${U(b.nm, 'نیوتون‌متر')}</b></div>
+              <div><span>حداکثر سرعت</span><b>${U(b.top, 'کیلومتر/ساعت')}</b></div>
+              <div><span>سیستم خنک‌کننده</span><b>${b.cooling || '—'}</b></div>
+              <div><span>گیربکس</span><b>${b.gearbox || '—'}</b></div>
+              <div><span>سیستم سوخت</span><b>${MWP.fuelSysName(b.fuelSys)}</b></div>
+              <div><span>مصرف سوخت</span><b>${b.fuel == null ? '—' : MWP.digits(b.fuel) + ' لیتر / ۱۰۰ کیلومتر'}</b></div>
+              <div><span>وزن</span><b>${U(b.weight, 'کیلوگرم')}</b></div>
+              ${b.tank ? `<div><span>ظرفیت باک</span><b>${MWP.digits(b.tank)} لیتر</b></div>` : ''}
+              <div><span>سال تولید</span><b>${MWP.digits(b.year)}</b></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px">
+            <h3 style="font-size:16px">قیمت</h3>
+            ${priceHtml}
+            <div class="row" style="margin-top:14px">
+              <button class="btn btn-o btn-s" id="cmpBtn">${MWP.cmpList().includes(b.id) ? '✓ در مقایسه' : '+ افزودن به مقایسه'}</button>
+              <a class="btn btn-o btn-s" href="prices.html">سایر قیمت‌ها</a>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px">
+            <h3 style="font-size:16px">اطلاعات سازنده</h3>
+            <p class="small" style="margin:0">${MWP.brandEn(b.brand)} — ${(BRANDS.find(x => x.id === b.brand) || {}).country || ''}
+            <br>خط تولید: ${MWP.brandEn(b.brand)} ${b.model} (${MWP.digits(b.year)})</p>
+          </div>
+        </aside>
+      </div>`;
+
+    MWP.bindFavs(host);
+    host.querySelectorAll('#paints .paint').forEach(btn => btn.addEventListener('click', () => {
+      const c = colors[+btn.dataset.i];
+      host.querySelectorAll('#paints .paint').forEach(x => x.classList.toggle('on', x === btn));
+      const target = document.getElementById(ph ? 'colorArt' : 'artWrap');
+      if (target) target.innerHTML = MWP.bikeArt(c.e, b.cat);
+      const cc = document.getElementById('colorCode'); if (cc) cc.textContent = c.code || '—';
+    }));
+    const cb = document.getElementById('cmpBtn');
+    cb.addEventListener('click', () => {
+      MWP.toggleCmp(b.id);
+      cb.textContent = MWP.cmpList().includes(b.id) ? '✓ در مقایسه' : '+ افزودن به مقایسه';
+    });
+
+    const rel = MWP.allBikes().filter(x => x.cat === b.cat && x.id !== b.id).slice(0, 4);
+    if (rel.length) {
+      document.getElementById('relatedSec').style.display = '';
+      document.getElementById('related').innerHTML = rel.map(MWP.card).join('');
+      MWP.bindFavs(document);
+    }
+  }
+</script>
+</body>
+</html>

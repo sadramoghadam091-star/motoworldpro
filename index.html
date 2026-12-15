@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoWorldPro — همه چیز درباره موتورها</title>
+<meta name="description" content="مرجع کامل اطلاعات موتورسیکلت‌های جهان: مشخصات فنی، رنگ‌بندی، قیمت روز و مقایسه موتورها.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">🏁 مرجع کامل اطلاعات موتورهای جهان</span>
+      <h1>همه چیز درباره <span>موتورها!</span></h1>
+      <p class="hero-sub">مشخصات دقیق | رنگ‌بندی‌های متنوع | قیمت روز و واقعی — از ژاپن تا اروپا، همه در یک‌جا.</p>
+      <div class="hero-cta">
+        <a class="btn btn-y" href="specs.html">همین حالا جستجو کنید ←</a>
+        <a class="btn btn-o" href="compare.html">مقایسه موتورها</a>
+      </div>
+      <div class="row" style="margin-top:26px;gap:26px">
+        <div><b class="y" style="font-size:22px" id="st-bikes">—</b><div class="small muted">مدل ثبت‌شده</div></div>
+        <div><b class="y" style="font-size:22px" id="st-brands">—</b><div class="small muted">برند جهانی</div></div>
+        <div><b class="y" style="font-size:22px">۷</b><div class="small muted">دسته‌بندی</div></div>
+      </div>
+    </div>
+    <aside class="hero-visual">
+      <div class="stage" id="heroStage"></div>
+      <div class="hero-ticks">
+        <span><i class="tick">✓</i> مشخصات فنی کامل</span>
+        <span><i class="tick">✓</i> رنگ‌های واقعی هر مدل</span>
+        <span><i class="tick">✓</i> قیمت با منبع و تاریخ</span>
+        <span><i class="tick">✓</i> مقایسه تا ۴ موتور</span>
+      </div>
+      <a class="btn btn-y" href="specs.html" style="width:100%;margin-top:12px">ورود به بانک اطلاعات</a>
+    </aside>
+  </div>
+  <div class="wrap">
+    <div class="features">
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg></div><h4>تمام برندهای جهان</h4><p>از ژاپن تا اروپا و آمریکا</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h4>اطلاعات معتبر</h4><p>با اطمینان انتخاب کنید</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 4 4-6 5 8"/><path d="M3 21h18"/></svg></div><h4>قیمت لحظه‌ای</h4><p>همیشه به‌روز، با منبع مشخص</p></div>
+      <div class="feat reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-6h5l3 6M9 8h4"/></svg></div><h4>مخصوص موتورهای پاکشتی</h4><p>بخش ویژه موتورهای شهری</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>موتورهای <b>محبوب</b> و جدید</h2><p>پرطرفدارترین مدل‌های بازار جهانی</p></div>
+      <a class="btn btn-o btn-s" href="specs.html">همه مدل‌ها ←</a>
+    </div>
+    <div class="grid-bikes" id="popular"></div>
+  </div>
+</section>
+
+<section class="sec" style="background:var(--bg-2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+    <div><h2>موتورهای <b>پاکشتی</b> و شهری</h2><p>سبک، کم‌مصرف — با قیمت بازار ایران</p></div>
+    <a class="btn btn-o btn-s" href="specs.html?cat=pakdashti">مشاهده همه ←</a>
+    </div>
+    <div class="grid-bikes" id="pakdashti"></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>تازه <b>معرفی‌شده</b></h2><p>جدیدترین مدل‌های اضافه‌شده به بانک اطلاعات</p></div></div>
+    <div class="grid-bikes" id="newest"></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="panel" style="display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,rgba(255,226,61,.10),rgba(55,166,255,.06))">
+      <div>
+        <h3 style="margin:0 0 6px">موتور مورد نظرت را پیدا نکردی؟</h3>
+        <p class="muted" style="margin:0">از پنل مدیریت هر مدل جدید را با مشخصات و رنگ‌بندی خودت اضافه کن — بدون تغییر کد.</p>
+      </div>
+      <a class="btn btn-y" href="admin.html">افزودن موتور جدید</a>
+    </div>
+  </div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('index.html');
+  const bikes = MWP.allBikes();
+  document.getElementById('st-bikes').textContent = MWP.digits(bikes.length);
+  document.getElementById('st-brands').textContent = MWP.digits(new Set(bikes.map(b => b.brand)).size);
+
+  const pick = ids => ids.map(id => MWP.byId(id)).filter(Boolean);
+
+  // استیج هیرو
+  (function heroStage() {
+    const host = document.getElementById('heroStage');
+    const b = MWP.byId('ducati-panigalev4') || MWP.allBikes()[0];
+    const ph = MWP.photo(b);
+    if (ph) {
+      host.innerHTML = `<img class="bgimg" src="${ph}" alt=""><img class="fgimg" src="${ph}" alt="${MWP.brandName(b.brand)} ${b.model}">
+        <span class="cat-tag" style="inset-inline-start:12px;top:12px">${MWP.brandName(b.brand)} ${b.model}</span>`;
+    } else {
+      host.innerHTML = MWP.bikeArt((b.colors[0] || {}).e, b.cat);
+    }
+  })();
+
+  document.getElementById('popular').innerHTML =
+    pick(['yamaha-r1', 'kawasaki-ninja400', 'honda-cbr1000rrr', 'bmw-s1000rr', 'ktm-390duke', 'yamaha-mt07']).map(MWP.card).join('');
+  const priceOf = b => (b.prices && (b.prices.market != null ? b.prices.market : b.prices.factory)) ?? Infinity;
+  document.getElementById('pakdashti').innerHTML =
+    bikes.filter(b => (b.cat === 'pakdashti' || b.cat === 'scooter') && b.prices && (b.prices.market != null || b.prices.factory != null))
+      .sort((a, b) => priceOf(a) - priceOf(b)).slice(0, 4).map(MWP.card).join('');
+  document.getElementById('newest').innerHTML =
+    bikes.slice().sort((a, b) => b.year - a.year).slice(0, 3).map(MWP.card).join('');
+  MWP.bindFavs(document);
+</script>
+</body>
+</html>

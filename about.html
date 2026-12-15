@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>درباره ما و اعتبار داده‌ها — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="sec">
+  <div class="wrap" style="max-width:900px">
+    <span class="eyebrow">درباره MotoWorldPro</span>
+    <h1 style="font-size:clamp(28px,4vw,42px)">مرجع کامل اطلاعات <span class="y">موتورهای جهان</span></h1>
+    <p>MotoWorldPro یک بانک اطلاعات مستقل برای موتورسیکلت‌هاست: مشخصات فنی کاتالوگ رسمی سازندگان، رنگ‌بندی‌های کارخانه، قیمت‌های دارای منبع و ابزار مقایسه. تمرکز ویژه ما روی موتورهای پاکشتی و اسکوترهای شهری است که در بازار ایران بیشترین کاربرد را دارند.</p>
+
+    <div class="panel" style="margin-top:22px">
+      <h3 style="font-size:17px">منابع داده‌ها</h3>
+      <ul style="color:#cfd5df;font-size:14px;line-height:2;padding-inline-start:18px">
+        <li>مشخصات فنی: صفحات رسمی محصول در سایت سازندگان (Yamaha، Honda، Suzuki، Kawasaki، BMW Motorrad، KTM، Ducati، Harley-Davidson، Royal Enfield، TVS).</li>
+        <li>رنگ‌بندی: کاتالوگ رنگ همان سال مدل؛ کد رنگ در صورت انتشار عمومی توسط سازنده.</li>
+        <li>قیمت: از زوموتور (قیمت بازار)، باما (قیمت کارخانه و مشخصات فنی) و فهرست‌های رسمی واردکنندگان در اسب بخار (نیرو موتور، کویر موتور، کبیر موتور) — همراه با تاریخ به‌روزرسانی. آخرین به‌روزرسانی: آذر ۱۴۰۵.</li>
+      </ul>
+      <p class="small muted" style="margin-bottom:0">اعداد مشخصات (قدرت، گشتاور، وزن، مصرف) مقادیر اعلامی کارخانه‌اند و در شرایط واقعی رانندگی ممکن است متفاوت باشند. <b>سیستم سوخت</b> برای هر مدل مشخص شده است؛ «کاربراتور + انژکتور» یعنی هر دو نسخه در بازار (به‌ویژه ایران) عرضه شده‌اند و از فیلتر صفحه بانک اطلاعات می‌توانی فقط کاربراتوری یا فقط انژکتوری را ببینی.</p>
+    </div>
+
+    <div class="note" style="margin-top:18px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 5-3 7.5-7 9-4-1.5-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div><b>تعهد ما:</b> هیچ قیمت ساختگی یا تخمینی در این سایت درج نمی‌شود. اگر قیمت یا رنگ یک مدل با منبع معتبر در دسترس نباشد، خانه مربوطه خالی می‌ماند و «استعلام» علامت می‌خورد تا بعداً با منبع تکمیل شود.</div>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <h3 style="font-size:17px">این نسخه چطور کار می‌کند؟</h3>
+      <p style="margin-bottom:0">این نسخه کاملاً لوکال روی سیستم شما اجرا می‌شود: فایل‌ها در پوشه <code style="background:#1b2029;padding:2px 7px;border-radius:6px">MotoWorldPro</code> قرار دارند، داده‌های پایه در <code style="background:#1b2029;padding:2px 7px;border-radius:6px">assets/js/data.js</code> و موتورها و قیمت‌هایی که خودتان اضافه می‌کنید در حافظه محلی مرورگر (localStorage) ذخیره می‌شوند. با پنل مدیریت می‌توانید همه را ویرایش کنید، «خروجی JSON» بگیرید و در نسخه‌های بعدی وارد کنید — بدون دست‌زدن به کد.</p>
+    </div>
+
+    <div class="row" style="margin-top:22px">
+      <a class="btn btn-y" href="specs.html">ورود به بانک اطلاعات</a>
+      <a class="btn btn-o" href="admin.html">پنل مدیریت</a>
+    </div>
+  </div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>MWP.init('about.html');</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+preview/
+tools/
+missing-photos.*
+server.log
+tunnel.log
+.ghtoken
+ghdev.json
+ghres.json
+repo.json
+assets/img/_*
+__pycache__/

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مدیریت — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .admin-grid { grid-template-columns: 340px 1fr; align-items: start; }
+  .list-scroll { max-height: 62vh; overflow: auto; padding-inline-end: 4px; }
+  .badge { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; background: rgba(55,166,255,.15); color: #7cc3ff; }
+  .badge.edited { background: rgba(255,226,61,.15); color: var(--yellow); }
+  .color-row { display: grid; grid-template-columns: 1.2fr 90px 1.2fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .color-row input[type=color] { padding: 2px; height: 40px; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 9px; }
+  .x { background: rgba(255,77,77,.12); border: 1px solid rgba(255,77,77,.3); color: #ff9a9a; border-radius: 9px; width: 38px; height: 38px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="sec" style="padding-bottom:10px">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>پنل <b>مدیریت</b></h2><p>افزودن و ویرایش موتورها، رنگ‌بندی و قیمت — بدون تغییر کد، ذخیره‌شده روی همین سیستم</p></div>
+      <div class="row">
+        <button class="btn btn-o btn-s" id="export">⬇ خروجی JSON</button>
+        <label class="btn btn-o btn-s" style="margin:0">⬆ ورود JSON<input type="file" id="import" accept=".json" hidden></label>
+        <button class="btn btn-o btn-s" id="newBtn">＋ موتور جدید</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:6px">
+  <div class="wrap admin-grid">
+    <aside class="panel">
+      <h4 style="font-size:14px;margin-bottom:10px">موتورهای موجود</h4>
+      <input id="listQ" type="search" placeholder="جست‌وجو..." style="width:100%;height:40px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:0 12px;font-family:inherit;margin-bottom:12px">
+      <div class="list-scroll" id="list"></div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+      <h4 style="font-size:13.5px;margin-bottom:8px">تنظیمات واحد پول</h4>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <div class="field"><label>نرخ دلار (هزار تومان)</label><input id="usd" type="number" step="0.1"></div>
+        <div class="field"><label>نرخ یورو (هزار تومان)</label><input id="eur" type="number" step="0.1"></div>
+      </div>
+      <button class="btn btn-o btn-s" id="saveCfg" style="width:100%;margin-top:6px">ذخیره تنظیمات</button>
+      <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+      <button class="btn btn-danger btn-s" id="resetAll" style="width:100%">پاک کردن همه تغییرات محلی</button>
+    </aside>
+
+    <div class="panel">
+      <h3 id="formTitle" style="font-size:18px">افزودن موتور جدید</h3>
+      <p class="small muted" id="formHint">فیلدهای خالی مجازند؛ قیمت را فقط با منبع و تاریخ وارد کنید.</p>
+
+      <form id="form" style="margin-top:14px">
+        <div class="form-grid">
+          <div class="field"><label>برند *</label><select id="brand" required></select></div>
+          <div class="field"><label>مدل *</label><input id="model" required placeholder="مثلاً: CBR 600 RR"></div>
+          <div class="field"><label>سال تولید</label><input id="year" type="number" min="1900" max="2030" placeholder="2024"></div>
+          <div class="field"><label>دسته‌بندی</label><select id="cat"></select></div>
+          <div class="field"><label>حجم موتور (سی‌سی)</label><input id="cc" type="number" step="1"></div>
+          <div class="field"><label>قدرت (اسب بخار)</label><input id="hp" type="number" step="0.1"></div>
+          <div class="field"><label>گشتاور (نیوتون‌متر)</label><input id="nm" type="number" step="0.1"></div>
+          <div class="field"><label>حداکثر سرعت (km/h)</label><input id="top" type="number"></div>
+          <div class="field"><label>وزن (کیلوگرم)</label><input id="weight" type="number"></div>
+          <div class="field"><label>مصرف سوخت (لیتر/۱۰۰km)</label><input id="fuel" type="number" step="0.1"></div>
+          <div class="field"><label>ظرفیت باک (لیتر)</label><input id="tank" type="number" step="0.1"></div>
+          <div class="field"><label>خنک‌کننده</label><input id="cooling" placeholder="مایع / هوا / روغن‌خنک"></div>
+          <div class="field"><label>گیربکس</label><input id="gearbox" placeholder="۶ سرعته دستی / اتوماتیک CVT"></div>
+          <div class="field"><label>سیستم سوخت</label><select id="fuelSys">
+            <option value="efi">انژکتور</option>
+            <option value="carb">کاربراتور</option>
+            <option value="both">هر دو (کاربراتور و انژکتور)</option>
+          </select></div>
+          <div class="field full"><label>معرفی</label><textarea id="desc" placeholder="توضیح کوتاه درباره این مدل"></textarea></div>
+          <div class="field full"><label>مزایا (هر خط یک مورد)</label><textarea id="pros"></textarea></div>
+          <div class="field full"><label>معایب (هر خط یک مورد)</label><textarea id="cons"></textarea></div>
+        </div>
+
+        <h4 style="margin:20px 0 10px;font-size:15px">رنگ‌بندی</h4>
+        <div id="colors"></div>
+        <button type="button" class="btn btn-o btn-s" id="addColor">＋ افزودن رنگ</button>
+
+        <h4 style="margin:22px 0 10px;font-size:15px">قیمت (اختیاری — فقط با منبع)</h4>
+        <div class="form-grid">
+          <div class="field"><label>قیمت کارخانه (تومان)</label><input id="pFactory" type="number" placeholder="خالی = نامشخص"></div>
+          <div class="field"><label>قیمت بازار (تومان)</label><input id="pMarket" type="number"></div>
+          <div class="field"><label>منبع قیمت</label><input id="pSource" placeholder="مثلاً: نمایندگی رسمی / سایت سازنده"></div>
+          <div class="field"><label>تاریخ به‌روزرسانی</label><input id="pUpdated" placeholder="۱۴۰۵/۰۹/۲۳"></div>
+        </div>
+
+        <div class="row" style="margin-top:20px">
+          <button class="btn btn-y" type="submit" id="saveBtn">ذخیره موتور</button>
+          <button class="btn btn-o" type="button" id="cancelBtn">انصراف</button>
+          <span class="small muted" id="modeTag"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('admin.html');
+  const K = { custom: 'mwp_custom', edits: 'mwp_global_edits' };
+  const readLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+  const $ = s => document.querySelector(s);
+
+  let editingId = null;   // null => حالت ایجاد
+  let editingCustom = false;
+
+  $('#brand').innerHTML = BRANDS.map(b => `<option value="${b.id}">${b.name} — ${b.en}</option>`).join('');
+  $('#cat').innerHTML = CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  const cfg = MWP.cfg();
+  $('#usd').value = cfg.usd; $('#eur').value = cfg.eur;
+  $('#saveCfg').onclick = () => {
+    const c = MWP.cfg(); c.usd = +$('#usd').value || 60; c.eur = +$('#eur').value || 66;
+    MWP.saveCfg(c); MWP.toast('تنظیمات ذخیره شد');
+  };
+
+  /* ---------- رنگ‌ها ---------- */
+  function addColorRow(data = {}) {
+    const row = document.createElement('div');
+    row.className = 'color-row';
+    row.innerHTML = `<input placeholder="نام رنگ" value="${data.n || ''}">
+      <input type="color" value="${data.e || '#ffe23d'}">
+      <input placeholder="کد رنگ (اختیاری)" value="${data.code || ''}">
+      <button type="button" class="x" title="حذف">✕</button>`;
+    row.querySelector('.x').onclick = () => row.remove();
+    $('#colors').appendChild(row);
+  }
+  function getColors() {
+    return [...document.querySelectorAll('#colors .color-row')].map(r => {
+      const i = r.querySelectorAll('input');
+      return { n: i[0].value.trim(), e: i[1].value, code: i[2].value.trim() };
+    }).filter(c => c.n);
+  }
+  $('#addColor').onclick = () => addColorRow();
+
+  /* ---------- فرم ---------- */
+  function fill(b) {
+    $('#brand').value = b.brand || 'yamaha';
+    $('#model').value = b.model || '';
+    $('#year').value = b.year || new Date().getFullYear();
+    $('#cat').value = b.cat || 'naked';
+    ['cc', 'hp', 'nm', 'top', 'weight', 'fuel', 'tank'].forEach(k => $('#' + k).value = b[k] ?? '');
+    $('#cooling').value = b.cooling || '';
+    $('#gearbox').value = b.gearbox || '';
+    $('#fuelSys').value = b.fuelSys || 'efi';
+    $('#desc').value = b.desc || '';
+    $('#pros').value = (b.pros || []).join('\n');
+    $('#cons').value = (b.cons || []).join('\n');
+    $('#colors').innerHTML = '';
+    (b.colors || []).forEach(addColorRow);
+    if (!(b.colors || []).length) addColorRow();
+    const p = b.prices || {};
+    $('#pFactory').value = p.factory ?? '';
+    $('#pMarket').value = p.market ?? '';
+    $('#pSource').value = p.source || '';
+    $('#pUpdated').value = p.updated || '';
+  }
+
+  function clearForm() {
+    editingId = null; editingCustom = false;
+    $('#form').reset();
+    $('#colors').innerHTML = ''; addColorRow(); addColorRow();
+    $('#formTitle').textContent = 'افزودن موتور جدید';
+    $('#formHint').textContent = 'فیلدهای خالی مجازند؛ قیمت را فقط با منبع و تاریخ وارد کنید.';
+    $('#modeTag').textContent = '';
+    $('#saveBtn').textContent = 'ذخیره موتور';
+  }
+
+  function readForm() {
+    const num = id => { const v = $('#' + id).value; return v === '' ? null : +v; };
+    const b = {
+      id: editingId || ('custom-' + Date.now()),
+      brand: $('#brand').value,
+      model: $('#model').value.trim(),
+      year: num('year') || null,
+      cat: $('#cat').value,
+      cc: num('cc') || 0, hp: num('hp') || 0, nm: num('nm') || 0,
+      top: num('top') || 0, weight: num('weight') || 0,
+      fuel: num('fuel') || 0, tank: num('tank') || null,
+      cooling: $('#cooling').value.trim() || '—',
+      gearbox: $('#gearbox').value.trim() || '—',
+      fuelSys: $('#fuelSys').value,
+      desc: $('#desc').value.trim(),
+      pros: $('#pros').value.split('\n').map(s => s.trim()).filter(Boolean),
+      cons: $('#cons').value.split('\n').map(s => s.trim()).filter(Boolean),
+      colors: getColors(),
+      prices: {
+        factory: num('pFactory'), market: num('pMarket'), cur: 'IRR',
+        updated: $('#pUpdated').value.trim() || null,
+        source: $('#pSource').value.trim()
+      }
+    };
+    if (b.prices.updated && !b.prices.source) b.prices.source = 'نامشخص';
+    return b;
+  }
+
+  $('#form').addEventListener('submit', e => {
+    e.preventDefault();
+    const b = readForm();
+    if (!b.model) { MWP.toast('نام مدل را وارد کنید'); return; }
+    const custom = readLS(K.custom, []);
+    const edits = readLS(K.edits, {});
+
+    if (!editingId) {
+      custom.push(b);
+      localStorage.setItem(K.custom, JSON.stringify(custom));
+      MWP.toast('موتور جدید اضافه شد ✓');
+      editingId = b.id; editingCustom = true;
+    } else if (editingCustom) {
+      const i = custom.findIndex(x => x.id === editingId);
+      if (i >= 0) custom[i] = b; else custom.push(b);
+      localStorage.setItem(K.custom, JSON.stringify(custom));
+      MWP.toast('تغییرات ذخیره شد ✓');
+    } else {
+      edits[editingId] = b;
+      localStorage.setItem(K.edits, JSON.stringify(edits));
+      MWP.toast('تغییرات روی مدل اصلی ذخیره شد ✓');
+    }
+    renderList(); loadInto(editingId);
+  });
+
+  $('#cancelBtn').onclick = clearForm;
+  $('#newBtn').onclick = clearForm;
+
+  async function loadInto(id) {
+    const b = MWP.byId(id);
+    if (!b) return;
+    editingId = id;
+    const custom = readLS(K.custom, []);
+    editingCustom = custom.some(x => x.id === id);
+    fill(b);
+    $('#formTitle').textContent = 'ویرایش: ' + MWP.brandName(b.brand) + ' ' + b.model;
+    $('#formHint').textContent = editingCustom
+      ? 'این موتور توسط شما اضافه شده و قابل حذف است.'
+      : 'این مدل در بانک اصلی است؛ تغییرات به‌صورت بازنویسی محلی ذخیره می‌شود و قابل بازگردانی است.';
+    $('#saveBtn').textContent = 'ذخیره تغییرات';
+    $('#modeTag').innerHTML = editingCustom ? '' : ' <button type="button" class="btn btn-o btn-s" id="restore">↺ بازگردانی به حالت اولیه</button>';
+    const r = document.getElementById('restore');
+    if (r) r.onclick = () => {
+      const edits = readLS(K.edits, {}); delete edits[id];
+      localStorage.setItem(K.edits, JSON.stringify(edits));
+      MWP.toast('مدل به حالت اولیه برگشت'); renderList(); loadInto(id);
+    };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- لیست ---------- */
+  function renderList() {
+    const q = $('#listQ').value.trim().toLowerCase();
+    const custom = readLS(K.custom, []);
+    const edits = readLS(K.edits, {});
+    const bikes = MWP.allBikes().filter(b => !q || (MWP.brandName(b.brand) + ' ' + b.model).toLowerCase().includes(q));
+    $('#list').innerHTML = bikes.map(b => {
+      const isCustom = custom.some(x => x.id === b.id);
+      const isEdited = !!edits[b.id] && !isCustom;
+      return `<div class="list-item" data-id="${b.id}">
+        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          ${MWP.brandName(b.brand)} ${b.model}
+          ${isCustom ? '<span class="badge">جدید</span>' : ''}
+          ${isEdited ? '<span class="badge edited">ویرایش‌شده</span>' : ''}
+          ${MWP.hasPrice(b) ? '<span class="badge" style="background:rgba(126,226,168,.15);color:#7ee2a8">قیمت ✓</span>' : ''}
+        </span>
+        <span class="row" style="gap:4px">
+          <button class="btn btn-o btn-s" data-edit="${b.id}" style="height:28px;padding:0 9px;font-size:12px">ویرایش</button>
+          ${isCustom ? `<button class="x" data-del="${b.id}" style="width:28px;height:28px;font-size:12px">✕</button>` : ''}
+        </span>
+      </div>`;
+    }).join('') || '<p class="small muted">موردی نیست.</p>';
+
+    document.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => loadInto(btn.dataset.edit));
+    document.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+      if (!confirm('این موتور حذف شود؟')) return;
+      const c = readLS(K.custom, []).filter(x => x.id !== btn.dataset.del);
+      localStorage.setItem(K.custom, JSON.stringify(c));
+      MWP.toast('حذف شد'); renderList();
+      if (editingId === btn.dataset.del) clearForm();
+    });
+  }
+  $('#listQ').addEventListener('input', renderList);
+
+  /* ---------- ورود/خروجی ---------- */
+  $('#export').onclick = () => {
+    const data = { custom: readLS(K.custom, []), edits: readLS(K.edits, {}), cfg: MWP.cfg() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'motoworldpro-data.json';
+    a.click(); MWP.toast('فایل خروجی ساخته شد');
+  };
+  $('#import').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        if (d.custom) localStorage.setItem(K.custom, JSON.stringify(d.custom));
+        if (d.edits) localStorage.setItem(K.edits, JSON.stringify(d.edits));
+        if (d.cfg) MWP.saveCfg(d.cfg);
+        MWP.toast('داده‌ها وارد شد ✓'); renderList(); clearForm();
+      } catch (err) { MWP.toast('فایل معتبر نیست'); }
+    };
+    fr.readAsText(f);
+  };
+  $('#resetAll').onclick = () => {
+    if (!confirm('همه موتورهای اضافه‌شده، ویرایش‌ها و تنظیمات محلی پاک شوند؟')) return;
+    localStorage.removeItem(K.custom); localStorage.removeItem(K.edits);
+    localStorage.removeItem('mwp_favs'); localStorage.removeItem('mwp_cmp'); localStorage.removeItem('mwp_cfg');
+    MWP.toast('همه‌چیز به حالت اولیه برگشت'); renderList(); clearForm();
+  };
+
+  addColorRow(); addColorRow();
+  renderList();
+  const pe = new URLSearchParams(location.search).get('edit');
+  if (pe) loadInto(pe);
+</script>
+</body>
+</html>

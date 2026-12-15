@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قیمت موتورسیکلت‌ها — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="sec" style="padding-bottom:10px">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>قیمت <b>موتورسیکلت‌ها</b></h2><p>قیمت کارخانه و بازار ایران (تومان)، با تاریخ به‌روزرسانی و منبع مشخص</p></div>
+      <div class="row">
+        <div class="field" style="min-width:150px"><label>واحد پول</label>
+          <select id="unit"><option value="IRR">تومان</option><option value="USD">دلار</option><option value="EUR">یورو</option></select>
+        </div>
+        <a class="btn btn-o btn-s" href="admin.html" style="height:44px">ثبت / ویرایش قیمت</a>
+      </div>
+    </div>
+
+    <div class="note warn" style="margin-bottom:16px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v5M12 17.5v.5"/><path d="M10.3 3.9L2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b>سیاست قیمت‌گذاری:</b> فقط قیمتی نمایش داده می‌شود که «منبع» و «تاریخ» داشته باشد. قیمت‌های بازار ایران از <b>زوموتور</b> و قیمت‌های کارخانه از <b>باما</b> و فهرست‌های رسمی واردکنندگان (<b>اسب بخار</b> — لیست نیرو موتور، کویر موتور، کبیر موتور) گرفته شده‌اند (آذر ۱۴۰۵). خانه‌های خالی «استعلام» هستند و از پنل مدیریت قابل تکمیل‌اند.</div>
+    </div>
+
+    <div class="row" style="gap:12px;margin-bottom:16px">
+      <div class="panel" style="flex:1;padding:14px 18px"><span class="small muted">مدل‌های با قیمت ثبت‌شده</span><br><b id="priced" class="y" style="font-size:20px">—</b></div>
+      <div class="panel" style="flex:1;padding:14px 18px"><span class="small muted">کل مدل‌ها</span><br><b id="total" style="font-size:20px">—</b></div>
+      <div class="panel" style="flex:1;padding:14px 18px"><span class="small muted">آخرین به‌روزرسانی داده</span><br><b id="lastUpd" style="font-size:20px">—</b></div>
+    </div>
+
+    <div class="panel">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>موتور</th><th>دسته</th><th>قیمت کارخانه</th><th>قیمت بازار</th><th>منبع</th><th>آخرین به‌روزرسانی</th><th></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('prices.html');
+  const $ = s => document.querySelector(s);
+  const c = MWP.cfg();
+  $('#unit').value = c.unit;
+
+  function money(v) {
+    if (v == null) return '<span class="muted">استعلام</span>';
+    let unit = $('#unit').value, n = v;
+    if (unit === 'USD') n = Math.round(v / (c.usd * 10));
+    if (unit === 'EUR') n = Math.round(v / (c.eur * 10));
+    const lbl = unit === 'IRR' ? 'تومان' : (unit === 'USD' ? 'دلار' : 'یورو');
+    return '<b>' + MWP.nf(n) + '</b> <span class="small muted">' + lbl + '</span>';
+  }
+
+  function render() {
+    const bikes = MWP.allBikes().slice().sort((a, b) => (b.prices?.market ?? -1) - (a.prices?.market ?? -1));
+    const priced = bikes.filter(b => MWP.hasPrice(b));
+    $('#priced').textContent = MWP.digits(priced.length);
+    $('#total').textContent = MWP.digits(bikes.length);
+    const dates = priced.map(b => b.prices.updated).filter(Boolean).sort();
+    $('#lastUpd').textContent = dates.length ? MWP.digits(dates[dates.length - 1]) : '—';
+
+    $('#rows').innerHTML = bikes.map(b => {
+      const p = b.prices || {};
+      return `<tr>
+        <td><a href="bike.html?id=${encodeURIComponent(b.id)}"><b>${MWP.brandName(b.brand)} ${b.model}</b></a>
+            <div class="small muted">${MWP.digits(b.year)} • ${MWP.digits(b.cc)} سی‌سی</div></td>
+        <td class="small muted">${MWP.catName(b.cat)}</td>
+        <td>${money(p.factory ?? null)}</td>
+        <td>${money(p.market ?? null)}</td>
+        <td class="small muted">${p.source || '—'}</td>
+        <td class="small muted">${p.updated ? MWP.digits(p.updated) : '—'}</td>
+        <td><a class="btn btn-o btn-s" href="admin.html?edit=${encodeURIComponent(b.id)}">ویرایش</a></td>
+      </tr>`;
+    }).join('');
+  }
+
+  $('#unit').addEventListener('change', () => {
+    const cfg = MWP.cfg(); cfg.unit = $('#unit').value; MWP.saveCfg(cfg); render();
+  });
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بانک اطلاعات موتورها — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="sec" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>بانک اطلاعات <b>موتورها</b></h2><p>جست‌وجو بر اساس برند و مدل، فیلتر قیمت، حجم موتور و سال ساخت</p></div>
+      <div class="row">
+        <button class="chip" data-mode="fav">♥ علاقه‌مندی‌ها <span id="favCount" class="muted"></span></button>
+        <button class="chip on" data-mode="all">همه</button>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:16px">
+      <div class="toolbar">
+        <div class="field wide"><label>جست‌وجو (برند یا مدل)</label><input id="fq" type="search" placeholder="مثلاً: Ninja، هوندا، اسکوتر"></div>
+        <div class="field"><label>برند</label><select id="fbrand"><option value="">همه برندها</option></select></div>
+        <div class="field"><label>دسته‌بندی</label><select id="fcat"><option value="">همه دسته‌ها</option></select></div>
+        <div class="field"><label>حجم موتور</label><select id="fcc">
+          <option value="">همه</option><option value="0-150">تا ۱۵۰ سی‌سی</option><option value="150-400">۱۵۰ تا ۴۰۰</option>
+          <option value="400-700">۴۰۰ تا ۷۰۰</option><option value="700-1000">۷۰۰ تا ۱۰۰۰</option><option value="1000-9999">بالای ۱۰۰۰</option>
+        </select></div>
+        <div class="field"><label>سال ساخت</label><select id="fyear"><option value="">همه</option></select></div>
+        <div class="field"><label>سیستم سوخت</label><select id="ffuel">
+          <option value="">همه</option><option value="efi">انژکتور</option>
+          <option value="carb">کاربراتور</option><option value="both">هر دو (کاربراتور و انژکتور)</option>
+        </select></div>
+        <div class="field"><label>مرتب‌سازی</label><select id="fsort">
+          <option value="new">جدیدترین</option><option value="cheap">ارزان‌ترین</option>
+          <option value="exp">گران‌ترین</option><option value="hp">پرقدرت‌ترین</option><option value="cc">کم‌حجم‌ترین</option>
+        </select></div>
+      </div>
+      <div class="chips" id="quickChips"></div>
+    </div>
+    <p class="small muted" style="margin:14px 2px 0" id="resultCount"></p>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:20px">
+  <div class="wrap">
+    <div class="grid-bikes" id="list"></div>
+    <div class="center" style="margin-top:26px"><button class="btn btn-o" id="more">نمایش بیشتر</button></div>
+  </div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('specs.html');
+  const P = new URLSearchParams(location.search);
+  let state = { q: P.get('q') || '', brand: '', cat: P.get('cat') || '', cc: '', year: '', fuel: '', sort: 'new', mode: 'all', shown: 48 };
+
+  const $ = s => document.querySelector(s);
+  (() => {
+    const byCountry = {};
+    BRANDS.forEach(b => { (byCountry[b.country] = byCountry[b.country] || []).push(b); });
+    $('#fbrand').innerHTML += Object.keys(byCountry).sort()
+      .map(c => `<optgroup label="${c}">${byCountry[c].map(b => `<option value="${b.id}">${b.name} (${b.en})</option>`).join('')}</optgroup>`).join('');
+  })();
+  $('#fcat').innerHTML += CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  const years = [...new Set(MWP.allBikes().map(b => b.year))].sort((a, b) => b - a);
+  $('#fyear').innerHTML += years.map(y => `<option value="${y}">${MWP.digits(y)}</option>`).join('');
+
+  const quick = ['sport', 'naked', 'scooter', 'pakdashti', 'adventure', 'offroad', 'cruiser'];
+  $('#quickChips').innerHTML = quick.map(c => `<button class="chip ${state.cat === c ? 'on' : ''}" data-cat="${c}">${MWP.catName(c)}</button>`).join('')
+    + `<button class="chip" data-cat="">همه دسته‌ها</button>`;
+
+  $('#fq').value = state.q; $('#fcat').value = state.cat;
+
+  function priceVal(b) { const p = b.prices || {}; const v = p.market != null ? p.market : p.factory; return v == null ? null : v; }
+
+  function render() {
+    let list = MWP.allBikes();
+    if (state.mode === 'fav') list = list.filter(b => MWP.isFav(b.id));
+    if (state.q) {
+      const q = state.q.toLowerCase();
+      list = list.filter(b => (MWP.brandName(b.brand) + ' ' + MWP.brandEn(b.brand) + ' ' + b.model + ' ' + b.year + ' ' + MWP.catName(b.cat)).toLowerCase().includes(q));
+    }
+    if (state.brand) list = list.filter(b => b.brand === state.brand);
+    if (state.cat) list = list.filter(b => b.cat === state.cat);
+    if (state.year) list = list.filter(b => String(b.year) === state.year);
+    if (state.cc) {
+      const [a, z] = state.cc.split('-').map(Number);
+      list = list.filter(b => b.cc != null && b.cc >= a && b.cc <= z);
+    }
+    if (state.fuel) list = list.filter(b => b.fuelSys === state.fuel);
+    const sorters = {
+      new: (a, b) => b.year - a.year,
+      cheap: (a, b) => (priceVal(a) ?? Infinity) - (priceVal(b) ?? Infinity),
+      exp: (a, b) => (priceVal(b) ?? -1) - (priceVal(a) ?? -1),
+      hp: (a, b) => b.hp - a.hp,
+      cc: (a, b) => a.cc - b.cc
+    };
+    list.sort(sorters[state.sort]);
+
+    $('#resultCount').textContent = MWP.digits(list.length) + ' مدل پیدا شد';
+    const shown = Math.min(state.shown || 48, list.length);
+    $('#list').innerHTML = list.length ? list.slice(0, shown).map(MWP.card).join('')
+      : `<div class="empty" style="grid-column:1/-1"><b>چیزی پیدا نشد</b>فیلترها را تغییر بده یا از پنل مدیریت مدل جدید اضافه کن.</div>`;
+    const more = document.getElementById('more');
+    if (more) more.style.display = shown < list.length ? '' : 'none';
+    MWP.bindFavs(document);
+    $('#favCount').textContent = MWP.digits(JSON.parse(localStorage.getItem('mwp_favs') || '[]').length);
+  }
+
+  document.getElementById('more').addEventListener('click', () => { state.shown = (state.shown || 48) + 48; render(); });
+  $('#fq').addEventListener('input', e => { state.q = e.target.value; state.shown = 48; render(); });
+  $('#fbrand').addEventListener('change', e => { state.brand = e.target.value; state.shown = 48; render(); });
+  $('#fcat').addEventListener('change', e => { state.cat = e.target.value; document.querySelectorAll('#quickChips .chip').forEach(c => c.classList.toggle('on', c.dataset.cat === state.cat)); render(); });
+  $('#fcc').addEventListener('change', e => { state.cc = e.target.value; render(); });
+  $('#fyear').addEventListener('change', e => { state.year = e.target.value; state.shown = 48; render(); });
+  $('#ffuel').addEventListener('change', e => { state.fuel = e.target.value; state.shown = 48; render(); });
+  $('#fsort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+  document.querySelectorAll('#quickChips .chip').forEach(c => c.addEventListener('click', () => {
+    state.cat = c.dataset.cat; $('#fcat').value = state.cat;
+    document.querySelectorAll('#quickChips .chip').forEach(x => x.classList.toggle('on', x === c));
+    render();
+  }));
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  }));
+
+  render();
+</script>
+</body>
+</html>

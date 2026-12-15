@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گالری رنگ‌بندی — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="sec" style="padding-bottom:10px">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>گالری <b>رنگ‌بندی</b></h2><p>رنگ را انتخاب کن و همان لحظه موتور را با آن رنگ ببین — با کد رنگ کارخانه</p></div>
+    </div>
+    <div class="panel" style="padding:16px">
+      <div class="toolbar" style="grid-template-columns:1.6fr 1fr 1fr auto">
+        <div class="field"><label>جست‌وجو</label><input id="q" type="search" placeholder="نام برند یا مدل"></div>
+        <div class="field"><label>برند</label><select id="brand"><option value="">همه برندها</option></select></div>
+        <div class="field"><label>دسته‌بندی</label><select id="cat"><option value="">همه دسته‌ها</option></select></div>
+        <div class="field"><label>&nbsp;</label><button class="btn btn-o" id="reset" style="width:100%">پاک کردن</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:10px">
+  <div class="wrap"><div class="grid-bikes" id="list"></div></div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('colors.html');
+  const $ = s => document.querySelector(s);
+  $('#brand').innerHTML += BRANDS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  $('#cat').innerHTML += CATS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  function colorCard(b) {
+    const colors = b.colors || [];
+    const ph = MWP.photo(b);
+    return `<article class="bcard" data-card="${b.id}">
+      <div class="bcard-img${ph ? ' has-photo' : ''}" style="aspect-ratio:16/11">
+        <span class="cat-tag">${MWP.catName(b.cat)}</span>
+        ${ph ? `<img class="bphoto" src="${ph}" alt="${MWP.brandName(b.brand)} ${b.model}" loading="lazy">`
+             : `<div data-art><span class="glow" style="background:${MWP.pickColor(b)}"></span>${MWP.bikeArt(MWP.pickColor(b), b.cat)}</div>`}
+      </div>
+      <div class="bcard-body">
+        <div class="bcard-head">
+          <div><h3>${MWP.brandName(b.brand)} ${b.model}</h3><div class="brand-ln">${MWP.brandEn(b.brand)} • ${MWP.digits(b.year)}</div></div>
+        </div>
+        ${ph ? `<div data-art style="background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:4px;max-height:96px;overflow:hidden">${MWP.bikeArt(MWP.pickColor(b), b.cat)}</div>` : ''}
+        <div class="paint-btns" style="margin-top:0">
+          ${colors.map((c, i) => `<button class="paint ${i === 0 ? 'on' : ''}" data-i="${i}"><span class="dot" style="background:${c.e}"></span>${c.n}</button>`).join('')}
+        </div>
+        <div class="bcard-foot">
+          <span class="small muted">کد رنگ: <b data-code style="color:#dfe5ee">${colors[0].code || '—'}</b></span>
+          <a class="btn btn-o btn-s" href="bike.html?id=${encodeURIComponent(b.id)}">صفحه موتور</a>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    const q = $('#q').value.trim().toLowerCase();
+    let list = MWP.allBikes().filter(b => (b.colors || []).length);
+    if (q) list = list.filter(b => (MWP.brandName(b.brand) + ' ' + b.model).toLowerCase().includes(q));
+    if ($('#brand').value) list = list.filter(b => b.brand === $('#brand').value);
+    if ($('#cat').value) list = list.filter(b => b.cat === $('#cat').value);
+    $('#list').innerHTML = list.map(colorCard).join('') || '<div class="empty" style="grid-column:1/-1"><b>رنگی پیدا نشد</b></div>';
+
+    document.querySelectorAll('[data-card]').forEach(card => {
+      const b = MWP.byId(card.dataset.card);
+      card.querySelectorAll('.paint').forEach(btn => btn.addEventListener('click', () => {
+        const c = (b.colors || [])[+btn.dataset.i];
+        card.querySelectorAll('.paint').forEach(x => x.classList.toggle('on', x === btn));
+        card.querySelector('[data-art]').innerHTML = `<span class="glow" style="background:${c.e}"></span>` + MWP.bikeArt(c.e, b.cat);
+        card.querySelector('[data-code]').textContent = c.code || '—';
+      }));
+    });
+  }
+  $('#q').addEventListener('input', render);
+  $('#brand').addEventListener('change', render);
+  $('#cat').addEventListener('change', render);
+  $('#reset').addEventListener('click', () => { $('#q').value = ''; $('#brand').value = ''; $('#cat').value = ''; render(); });
+  render();
+</script>
+</body>
+</html>

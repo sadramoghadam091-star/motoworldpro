@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقایسه موتورها — MotoWorldPro</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="hdr"></div>
+
+<section class="sec" style="padding-bottom:12px">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><h2>مقایسه <b>موتورها</b></h2><p>۲ تا ۴ موتور را از نظر مشخصات، قدرت، مصرف سوخت، امکانات و قیمت مقایسه کن</p></div>
+      <div class="field" style="min-width:260px"><label>افزودن موتور به مقایسه</label>
+        <select id="add"><option value="">انتخاب کن...</option></select>
+      </div>
+    </div>
+    <div id="alertBox"></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:6px" id="cmpSec" style="display:none">
+  <div class="wrap">
+    <div class="grid-bikes" id="cards" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))"></div>
+    <div class="panel" style="margin-top:20px">
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+    </div>
+  </div>
+</section>
+
+<div id="ftr"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/photos.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+  MWP.init('compare.html');
+  const $ = s => document.querySelector(s);
+
+  function render() {
+    const ids = MWP.cmpList();
+    const bikes = ids.map(MWP.byId).filter(Boolean);
+
+    $('#add').innerHTML = '<option value="">انتخاب کن...</option>' +
+      MWP.allBikes().filter(b => !ids.includes(b.id))
+        .sort((a, b) => a.brand.localeCompare(b.brand))
+        .map(b => `<option value="${b.id}">${MWP.brandName(b.brand)} ${b.model} (${b.year})</option>`).join('');
+
+    if (!bikes.length) {
+      $('#cmpSec').style.display = 'none';
+      $('#alertBox').innerHTML = `<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>
+        <div>هنوز موتوری برای مقایسه انتخاب نشده. از لیست بالا یا صفحه هر موتور اضافه کن — حداکثر ۴ مدل.</div></div>`;
+      return;
+    }
+    $('#cmpSec').style.display = '';
+    $('#alertBox').innerHTML = '';
+
+    $('#cards').innerHTML = bikes.map(b => `
+      <article class="bcard cmp-card">
+        <button class="cmp-remove" data-rm="${b.id}" title="حذف">✕</button>
+        <div class="bcard-img" style="aspect-ratio:16/10">
+          <span class="glow" style="background:${(b.colors[0] || {}).e || '#ffe23d'}"></span>
+          ${MWP.bikeArt((b.colors[0] || {}).e, b.cat)}
+        </div>
+        <div class="bcard-body">
+          <div class="bcard-head"><h3 style="font-size:15.5px">${MWP.brandName(b.brand)} ${b.model}</h3></div>
+          <div class="small muted">${MWP.digits(b.year)} • ${MWP.catName(b.cat)}</div>
+          <a class="btn btn-o btn-s" href="bike.html?id=${encodeURIComponent(b.id)}">صفحه مدل</a>
+        </div>
+      </article>`).join('');
+
+    const rows = [
+      ['قیمت بازار', b => MWP.priceText(b) || 'استعلام'],
+      ['قیمت کارخانه', b => b.prices && b.prices.factory != null ? MWP.nf(b.prices.factory) + ' تومان' : 'استعلام'],
+      ['حجم موتور', b => MWP.digits(b.cc) + ' سی‌سی'],
+      ['قدرت', b => MWP.digits(b.hp) + ' اسب بخار'],
+      ['گشتاور', b => MWP.digits(b.nm) + ' نیوتون‌متر'],
+      ['حداکثر سرعت', b => MWP.digits(b.top) + ' کیلومتر/ساعت'],
+      ['وزن', b => MWP.digits(b.weight) + ' کیلوگرم'],
+      ['مصرف سوخت', b => MWP.digits(b.fuel) + ' لیتر/۱۰۰ کیلومتر'],
+      ['خنک‌کننده', b => b.cooling],
+      ['گیربکس', b => b.gearbox || '—'],
+      ['سیستم سوخت', b => MWP.fuelSysName(b.fuelSys)],
+      ['تعداد رنگ', b => MWP.digits((b.colors || []).length) + ' رنگ'],
+      ['مزایا', b => (b.pros || []).join(' • ') || '—'],
+      ['معایب', b => (b.cons || []).join(' • ') || '—']
+    ];
+
+    $('#tbl').innerHTML = `<thead><tr><th style="min-width:120px">ویژگی</th>${bikes.map(b => `<th style="min-width:150px">${MWP.brandName(b.brand)} ${b.model}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([k, fn]) => `<tr><td class="small muted">${k}</td>${bikes.map(b => `<td>${fn(b)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+    document.querySelectorAll('[data-rm]').forEach(btn => btn.addEventListener('click', () => {
+      MWP.toggleCmp(btn.dataset.rm); render();
+    }));
+  }
+
+  $('#add').addEventListener('change', e => {
+    if (e.target.value) { MWP.toggleCmp(e.target.value); render(); }
+  });
+  render();
+</script>
+</body>
+</html>
