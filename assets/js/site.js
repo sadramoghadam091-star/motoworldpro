@@ -235,7 +235,7 @@ const MWP = (() => {
           <a href="about.html">درباره داده‌ها</a><a href="admin.html">پنل مدیریت</a>
           <a href="prices.html">منبع و تاریخ قیمت</a></div>
       </div>
-      <div class="copy"><span>© ۲۰۲۶ MotoWorldPro — همه اطلاعات از کاتالوگ رسمی سازندگان.</span><span>ساخته‌شده به‌صورت لوکال • بدون نمایش قیمت ساختگی</span></div>
+      <div class="copy"><span>© ۲۰۲۶ MotoWorldPro — همه اطلاعات از کاتالوگ رسمی سازندگان.</span><span>سازنده: محمد صدرا مقدم</span><span>ساخته‌شده به‌صورت لوکال • بدون نمایش قیمت ساختگی</span></div>
     </div></footer>`;
   }
 
