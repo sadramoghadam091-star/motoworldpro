@@ -2006,6 +2006,15 @@ const BIKES = [
     desc: 'GasGas EC 300 — آفرود با موتور 299 سی‌سی.'
   },
   {
+    id: 'gasgas-ec-250', brand: 'gasgas', model: 'EC 250', year: 2024, cat: 'offroad',
+    cc: 249, hp: 48, nm: null, cooling: null, gearbox: null, fuelSys: 'efi',
+    fuel: null, top: 120, weight: 106, tank: null,
+    colors: [],
+    prices: { factory: null, market: null, cur: 'IRR', updated: null, source: '' },
+    pros: [], cons: [],
+    desc: 'GasGas EC 250 — آفرود با موتور 249 سی‌سی.'
+  },
+  {
     id: 'gasgas-mc-450f', brand: 'gasgas', model: 'MC 450F', year: 2024, cat: 'offroad',
     cc: 450, hp: 60, nm: null, cooling: null, gearbox: null, fuelSys: 'efi',
     fuel: null, top: 110, weight: 110, tank: null,
