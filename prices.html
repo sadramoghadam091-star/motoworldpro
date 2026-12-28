@@ -26,7 +26,6 @@
         <div class="field" style="min-width:150px"><label>واحد پول</label>
           <select id="unit"><option value="IRR">تومان</option><option value="USD">دلار</option><option value="EUR">یورو</option></select>
         </div>
-        <a class="btn btn-o btn-s" href="admin.html" style="height:44px">ثبت / ویرایش قیمت</a>
       </div>
     </div>
 
@@ -45,7 +44,7 @@
       <div class="tbl-wrap">
         <table>
           <thead><tr>
-            <th>موتور</th><th>دسته</th><th>قیمت کارخانه</th><th>قیمت بازار</th><th>منبع</th><th>آخرین به‌روزرسانی</th><th></th>
+            <th>موتور</th><th>دسته</th><th>قیمت کارخانه</th><th>قیمت بازار</th><th>منبع</th><th>آخرین به‌روزرسانی</th>
           </tr></thead>
           <tbody id="rows"></tbody>
         </table>
@@ -92,7 +91,6 @@
         <td>${money(p.market ?? null)}</td>
         <td class="small muted">${p.source || '—'}</td>
         <td class="small muted">${p.updated ? MWP.digits(p.updated) : '—'}</td>
-        <td><a class="btn btn-o btn-s" href="admin.html?edit=${encodeURIComponent(b.id)}">ویرایش</a></td>
       </tr>`;
     }).join('');
   }

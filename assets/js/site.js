@@ -190,7 +190,6 @@ const MWP = (() => {
     ['colors.html', 'رنگ‌بندی‌ها'],
     ['prices.html', 'قیمت‌ها'],
     ['compare.html', 'مقایسه'],
-    ['admin.html', 'پنل مدیریت'],
     ['about.html', 'درباره ما']
   ];
 
@@ -232,7 +231,7 @@ const MWP = (() => {
           <a href="specs.html?cat=sport">موتورهای اسپرت</a><a href="specs.html?cat=scooter">اسکوترها</a>
           <a href="specs.html?cat=pakdashti">موتورهای پاکشتی</a><a href="specs.html?cat=adventure">ادونچر</a></div>
         <div><h5>منابع و اعتبار</h5>
-          <a href="about.html">درباره داده‌ها</a><a href="admin.html">پنل مدیریت</a>
+          <a href="about.html">درباره داده‌ها</a>
           <a href="prices.html">منبع و تاریخ قیمت</a></div>
       </div>
       <div class="copy"><span>© ۲۰۲۶ MotoWorldPro — همه اطلاعات از کاتالوگ رسمی سازندگان.</span><span>سازنده: محمد صدرا مقدم</span><span>ساخته‌شده به‌صورت لوکال • بدون نمایش قیمت ساختگی</span></div>

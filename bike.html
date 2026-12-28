@@ -43,7 +43,7 @@
     document.title = `${MWP.brandName(b.brand)} ${b.model} ${b.year} — MotoWorldPro`;
     const priceHtml = (() => {
       const p = b.prices || {};
-      if (!MWP.hasPrice(b)) return `<div class="note warn">قیمت این مدل هنوز با منبع معتبر ثبت نشده است؛ از طریق <a href="admin.html" class="y">پنل مدیریت</a> قیمت کارخانه/بازار را با منبع و تاریخ وارد کنید.</div>`;
+      if (!MWP.hasPrice(b)) return `<div class="note warn">قیمت این مدل هنوز با منبع معتبر ثبت نشده است؛ به‌زودی با منبع معتبر تکمیل می‌شود.</div>`;
       const rows = [];
       if (p.factory != null) rows.push(['قیمت کارخانه', MWP.nf(p.factory) + ' تومان']);
       if (p.market != null) rows.push(['قیمت بازار', MWP.nf(p.market) + ' تومان']);
