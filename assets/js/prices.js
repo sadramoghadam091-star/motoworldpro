@@ -147,6 +147,18 @@
   "market": 1529000000,
   "source_market": "زوموتور"
  },
+ "kavir-cdi150": {
+  "factory": 366263213,
+  "source_factory": "موتوگاراژ — قیمت کارخانه کویر موتور (مهر ۱۴۰۵)"
+ },
+ "kavir-cdi200": {
+  "factory": 381415181,
+  "source_factory": "موتوگاراژ — قیمت کارخانه کویر موتور (مهر ۱۴۰۵)"
+ },
+ "kabir-125": {
+  "factory": 237195000,
+  "source_factory": "موتوگاراژ — قیمت کارخانه کبیر موتور (مرداد ۱۴۰۵)"
+ },
  "benelli-tnt15efi": {
   "factory": 480000000,
   "source_factory": "باما"
