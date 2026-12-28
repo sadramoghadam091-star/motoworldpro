@@ -32,7 +32,7 @@
 
     <div class="note warn" style="margin-bottom:16px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v5M12 17.5v.5"/><path d="M10.3 3.9L2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <div><b>سیاست قیمت‌گذاری:</b> فقط قیمتی نمایش داده می‌شود که «منبع» و «تاریخ» داشته باشد. قیمت‌های بازار ایران از <b>زوموتور</b> و قیمت‌های کارخانه از <b>باما</b> و فهرست‌های رسمی واردکنندگان (<b>اسب بخار</b> — لیست نیرو موتور، کویر موتور، کبیر موتور) گرفته شده‌اند (آذر ۱۴۰۵). خانه‌های خالی «استعلام» هستند و از پنل مدیریت قابل تکمیل‌اند.</div>
+      <div><b>سیاست قیمت‌گذاری:</b> فقط قیمتی نمایش داده می‌شود که «منبع» و «تاریخ» داشته باشد. قیمت‌های بازار ایران به‌طور خودکار و روزانه از <b>زوموتور</b> و قیمت‌های کارخانه از <b>باما</b> خوانده و در سایت به‌روز می‌شوند (فایل <code>assets/js/prices.js</code>). خانه‌های خالی «استعلام» هستند و از پنل مدیریت قابل تکمیل‌اند.</div>
     </div>
 
     <div class="row" style="gap:12px;margin-bottom:16px">
@@ -56,6 +56,7 @@
 
 <div id="ftr"></div>
 <script src="assets/js/data.js"></script>
+<script src="assets/js/prices.js"></script>
 <script src="assets/js/photos.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
@@ -79,7 +80,7 @@
     $('#priced').textContent = MWP.digits(priced.length);
     $('#total').textContent = MWP.digits(bikes.length);
     const dates = priced.map(b => b.prices.updated).filter(Boolean).sort();
-    $('#lastUpd').textContent = dates.length ? MWP.digits(dates[dates.length - 1]) : '—';
+    $('#lastUpd').textContent = MWP.digits(window.MWP_PRICES_UPDATED || (dates.length ? dates[dates.length - 1] : '—'));
 
     $('#rows').innerHTML = bikes.map(b => {
       const p = b.prices || {};
