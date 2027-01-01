@@ -1,7 +1,7 @@
 /* MotoWorldPro — قیمت‌های داینامیک (تولید خودکار با tools/update_prices.py) */
-/* آخرین به‌روزرسانی: 7 دی 1405 */
+/* آخرین به‌روزرسانی: 11 دی 1405 */
 (function () {
-  var UPDATED = "7 دی 1405";
+  var UPDATED = "11 دی 1405";
   var P = {
  "kawasaki-ninja-250": {
   "market": 2961604000,
